@@ -1,12 +1,9 @@
 name: Gunluk Haber Ozeti
 
 on:
-  schedule:
-    # 02:17 UTC = 05:17 Türkiye saati. Haberler erkenden hazırlanır, ntfy 09:00'da teslim eder
-    # (bkz. DELIVERY_HOUR). GitHub zamanlanmış işleri saatlerce geciktirebildiği için pay bırakıldı;
-    # tam saat yerine dakika 17 seçildi çünkü tam saatlerde gecikme daha fazla.
-    - cron: "17 2 * * *"
-  workflow_dispatch:      # elle tetikleme
+  # Zamanlama GitHub'ın kendi cron'uyla değil, cron-job.org ile yapılıyor: her gün 09:00 TR'de
+  # GitHub API üzerinden bu workflow'u tetikler. GitHub cron'u saatlerce gecikebiliyordu.
+  workflow_dispatch:      # cron-job.org ve elle tetikleme
 
 jobs:
   run:
@@ -21,4 +18,5 @@ jobs:
       - run: python main.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}

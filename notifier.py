@@ -1,12 +1,12 @@
-"""Bildirim gönderme. WhatsApp (CallMeBot) vb. için sadece send_notification()'ı değiştirmen yeterli."""
+"""Bildirim gönderme (WhatsApp, CallMeBot). Başka servise geçmek için sadece send_notification()'ı değiştir."""
 import os
 
 import requests
 
-from config import NTFY_MAX_CHARS, NTFY_SERVER
+from config import CALLMEBOT_URL, MSG_MAX_CHARS
 
 
-def split_message(text, limit=NTFY_MAX_CHARS):
+def split_message(text, limit=MSG_MAX_CHARS):
     """Uzun metni, haber bloklarını (boş satırla ayrılmış) bölmeden parçalara ayırır."""
     chunks, current = [], ""
     for block in text.split("\n\n"):
@@ -25,22 +25,25 @@ def split_message(text, limit=NTFY_MAX_CHARS):
     return chunks
 
 
-def send_notification(title, message, at=None):
-    """Tek bir bildirim gönderir (ntfy.sh). Değiştirilebilir kısım burası.
-
-    at: Unix zaman damgası verilirse ntfy mesajı sunucuda bekletir ve o anda teslim eder.
-    """
-    topic = os.environ["NTFY_TOPIC"]
-    headers = {"Title": title.encode("utf-8").decode("latin-1", "ignore") or "Haber"}
-    if at is not None:
-        headers["At"] = str(int(at))
-    r = requests.post(f"{NTFY_SERVER}/{topic}", data=message.encode("utf-8"), headers=headers, timeout=30)
+def send_notification(title, message):
+    """Tek bir WhatsApp mesajı gönderir. Başlık kalın (*...*) yazılır."""
+    r = requests.get(
+        CALLMEBOT_URL,
+        params={
+            "phone": os.environ["WHATSAPP_PHONE"],
+            "apikey": os.environ["CALLMEBOT_APIKEY"],
+            "text": f"*{title}*\n\n{message}",
+        },
+        timeout=60,
+    )
     r.raise_for_status()
+    # CallMeBot hata durumunda da 200 döner (ör. yanlış apikey); başarıda yanıtta "queued" yazar
+    if "queued" not in r.text.lower():
+        raise RuntimeError("CallMeBot mesajı kabul etmedi (apikey/telefon numarasını kontrol et).")
 
 
-def send_long(title, text, at=None):
+def send_long(title, text):
     chunks = split_message(text)
     for i, chunk in enumerate(chunks, 1):
         part = f"{title} ({i}/{len(chunks)})" if len(chunks) > 1 else title
-        # parçalar sırayla düşsün diye her birine 1 sn ekle
-        send_notification(part, chunk, at=None if at is None else at + i - 1)
+        send_notification(part, chunk)

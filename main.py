@@ -12,18 +12,10 @@ load_dotenv()  # yerelde .env okur; GitHub'da dosya yoktur, Secrets ortam deği�
 
 from notifier import send_long  # noqa: E402
 from sources import fetch_recent_news  # noqa: E402
-from config import DELIVERY_HOUR, MAX_ITEMS  # noqa: E402
+from config import MAX_ITEMS  # noqa: E402
 from summarizer import GeminiUnavailable, select_and_summarize  # noqa: E402
 
 TR = timezone(timedelta(hours=3))  # Türkiye 2016'dan beri sabit UTC+3 (yaz saati yok)
-
-
-def delivery_time(now):
-    """Bugünkü teslim saati (Unix zaman damgası). Saat geçmişse None -> hemen gönder."""
-    target = now.replace(hour=DELIVERY_HOUR, minute=0, second=0, microsecond=0)
-    if now >= target - timedelta(minutes=1):  # ntfy en az ~10 sn ileriyi kabul eder
-        return None
-    return target.timestamp()
 
 
 def build_message(results):
@@ -49,14 +41,11 @@ def main():
             f"{i}. {it['title']}\n{it['link']}" for i, it in enumerate(top, 1)
         )
 
-    at = delivery_time(now)
-    when = f"{DELIVERY_HOUR:02d}:00'da teslim edilecek" if at else "hemen gönderilecek (teslim saati geçti)"
     if dry:
-        print(f"[dry] Bildirim {when}.")
         print("\n" + title + "\n\n" + text)
     else:
-        send_long(title, text, at=at)
-        print(f"Bildirim ntfy'ye iletildi, {when}.")
+        send_long(title, text)
+        print("WhatsApp mesajı gönderildi.")
 
 
 if __name__ == "__main__":
