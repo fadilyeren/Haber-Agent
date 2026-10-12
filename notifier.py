@@ -25,20 +25,22 @@ def split_message(text, limit=NTFY_MAX_CHARS):
     return chunks
 
 
-def send_notification(title, message):
-    """Tek bir bildirim gönderir (ntfy.sh). Değiştirilebilir kısım burası."""
+def send_notification(title, message, at=None):
+    """Tek bir bildirim gönderir (ntfy.sh). Değiştirilebilir kısım burası.
+
+    at: Unix zaman damgası verilirse ntfy mesajı sunucuda bekletir ve o anda teslim eder.
+    """
     topic = os.environ["NTFY_TOPIC"]
-    r = requests.post(
-        f"{NTFY_SERVER}/{topic}",
-        data=message.encode("utf-8"),
-        headers={"Title": title.encode("utf-8").decode("latin-1", "ignore") or "Haber"},
-        timeout=30,
-    )
+    headers = {"Title": title.encode("utf-8").decode("latin-1", "ignore") or "Haber"}
+    if at is not None:
+        headers["At"] = str(int(at))
+    r = requests.post(f"{NTFY_SERVER}/{topic}", data=message.encode("utf-8"), headers=headers, timeout=30)
     r.raise_for_status()
 
 
-def send_long(title, text):
+def send_long(title, text, at=None):
     chunks = split_message(text)
     for i, chunk in enumerate(chunks, 1):
         part = f"{title} ({i}/{len(chunks)})" if len(chunks) > 1 else title
-        send_notification(part, chunk)
+        # parçalar sırayla düşsün diye her birine 1 sn ekle
+        send_notification(part, chunk, at=None if at is None else at + i - 1)

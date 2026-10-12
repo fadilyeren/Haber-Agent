@@ -2,7 +2,10 @@ name: Gunluk Haber Ozeti
 
 on:
   schedule:
-    - cron: "0 6 * * *"  # 06:00 UTC = 09:00 Türkiye saati
+    # 02:17 UTC = 05:17 Türkiye saati. Haberler erkenden hazırlanır, ntfy 09:00'da teslim eder
+    # (bkz. DELIVERY_HOUR). GitHub zamanlanmış işleri saatlerce geciktirebildiği için pay bırakıldı;
+    # tam saat yerine dakika 17 seçildi çünkü tam saatlerde gecikme daha fazla.
+    - cron: "17 2 * * *"
   workflow_dispatch:      # elle tetikleme
 
 jobs:

@@ -17,3 +17,4 @@ GEMINI_MODEL = "gemini-3.8-flash"  # güncel Flash modeli
 FALLBACK_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-flash-lite-latest"]
 NTFY_SERVER = "https://ntfy.sh"
 NTFY_MAX_CHARS = 3500  # tek mesaj sınırı; aşılırsa parçalara bölünür
+DELIVERY_HOUR = 9  # bildirim Türkiye saatiyle bu saatte telefona düşer (ntfy zamanlanmış gönderim)
